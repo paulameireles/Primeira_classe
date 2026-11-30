@@ -13,9 +13,11 @@ import java.util.List;
 import java.util.Scanner;
 
 public class App {
-
+    private static List<Cliente> 
+    clientes = new ArrayList<>();
     private static List<Rota> rotas = new ArrayList<>();
     private static List<Voo> voos = new ArrayList<>();
+    private static List<Bilhete> bilhetes = new ArrayList<>();
     private static Scanner scanner = new Scanner(System.in);
 
     public static void procurarVoos() {
@@ -79,6 +81,51 @@ public class App {
         System.out.println("Voo cadastrado: " + novoVoo.getRota() + " em " + novoVoo.getData());
 
     }
+    public static void cadastrarCliente(){
+        String nome = IO.readln("informe o nome do cliente:");
+        String sobrenome = IO.readln("informe o sobrenome do cliente:");
+        String numeroRegistro = String.valueOf(clientes.size() + 1);
+        IO.println("Cliente cadastrado com numero de registro: " + numeroRegistro);
+        Cliente cliente = new Cliente(nome, sobrenome, numeroRegistro);
+        clientes.add(cliente);
+    }
+    public static void comprarBilhete(){
+        String registro = IO.readln("Informe seu número de registro: ");
+        Cliente cliente = null;
+        for (Cliente c : clientes) {
+            if (c.getNumeroRegistro().equals(registro)) {
+                cliente = c;
+            }
+        }
+
+        if (cliente == null) {
+            IO.println("Cliente não encontrado.");
+            return;
+        }
+        if(bilhetes.isEmpty()){
+            IO.println("Nenhum bilhete disponível.");
+            return;
+        }
+        for (int i = 0; i < bilhetes.size(); i++) {
+            IO.println((i + 1) + " - " + bilhetes.get(i));
+        }
+        String escolha = IO.readln("Informe o número do bilhete escolhido: ");
+        int escolhaBilhete = Integer.parseInt(escolha);
+        Bilhete bilhete = bilhetes.get(escolhaBilhete-1);
+
+        for (Voo voo : bilhete.getVoos()) {
+            if (!voo.temLugarDisponivel()){
+                IO.println("Um dos voos desse bilhete está lotado.");
+                return;
+            }
+        }
+        for (Voo voo : bilhete.getVoos()) {
+            voo.ocuparLugar();
+            }
+        cliente.adicionarBilhete(bilhete);
+        IO.println("Bilhete comprado com sucesso");
+    }
+
 
     public static void main(String[] args) {
         rotas.add(new Rota("0001", Cidade.BELO_HORIZONTE, Cidade.RECIFE));
