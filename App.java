@@ -126,13 +126,83 @@ public class App {
         IO.println("Bilhete comprado com sucesso");
     }
 
+    public static void gerarRotas() {
+        Cidade[] cidades = Cidade.values();
+        int numero = 1;
+        for (Cidade origem : cidades) {
+            for (Cidade destino : cidades) {
+                if (origem != destino) {
+                    String codigo = String.format("%04d", numero);
+                    rotas.add(new Rota(codigo, origem, destino));
+                    numero++;
+                }
+            }
+        }
+    }
+
+    public static void mostrarMenu() {
+        System.out.println();
+        System.out.println("1 - Cadastrar cliente");
+        System.out.println("2 - Cadastrar voo");
+        System.out.println("3 - Procurar voos");
+        System.out.println("4 - Criar bilhete");
+        System.out.println("5 - Comprar bilhete");
+        System.out.println("0 - Sair");
+        System.out.println("Escolha uma opção: ");
+    }
+
+    public static void criarBilhete() {
+        if (voos.isEmpty()) {
+            System.out.println("Nenhum voo cadastrado.");
+            return;
+        }
+        for (int i = 0; i < voos.size(); i++) {
+            Voo voo = voos.get(i);
+            System.out.println((i + 1) + " - " + voo.getRota() + " em " + voo.getData());
+        }
+
+        System.out.println("Escolha o primeiro voo: ");
+        int escolha = scanner.nextInt();
+        if (escolha < 1 || escolha > voos.size()) {
+            System.out.println("Voo inválido.");
+            return;
+        }
+        Bilhete bilhete = new Bilhete(voos.get(escolha - 1));
+
+        System.out.println("Próximo voo (0 para finalizar): ");
+        escolha = scanner.nextInt();
+        while (escolha != 0) {
+            if (escolha < 1 || escolha > voos.size()) {
+                System.out.println("Voo inválido.");
+            } else if (bilhete.adicionarVoo(voos.get(escolha - 1))) {
+                System.out.println("Voo adicionado.");
+            } else {
+                System.out.println("Conexão inválida.");
+            }
+            System.out.println("Próximo voo (0 para finalizar): ");
+            escolha = scanner.nextInt();
+        }
+
+        bilhetes.add(bilhete);
+        System.out.println(bilhete);
+    }
 
     public static void main(String[] args) {
-        rotas.add(new Rota("0001", Cidade.BELO_HORIZONTE, Cidade.RECIFE));
-        rotas.add(new Rota("0002", Cidade.FORTALEZA, Cidade.RECIFE));
-        rotas.add(new Rota("0003", Cidade.JOAO_PESSOA, Cidade.NATAL));
+        gerarRotas();
 
-        cadastrarVoo();
-        procurarVoos();
+        int opcao = -1;
+        while (opcao != 0) {
+            mostrarMenu();
+            opcao = scanner.nextInt();
+            switch (opcao) {
+                case 1 -> cadastrarCliente();
+                case 2 -> cadastrarVoo();
+                case 3 -> procurarVoos();
+                case 4 -> criarBilhete();
+                case 5 -> comprarBilhete();
+                case 0 -> System.out.println("Saindo...");
+                default -> System.out.println("Opção inválida.");
+            }
+        }
     }
 }
