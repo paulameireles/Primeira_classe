@@ -82,15 +82,18 @@ public class App {
 
     }
     public static void cadastrarCliente(){
-        String nome = IO.readln("informe o nome do cliente:");
-        String sobrenome = IO.readln("informe o sobrenome do cliente:");
+        System.out.print("informe o nome do cliente: ");
+        String nome = scanner.nextLine();
+        System.out.print("informe o sobrenome do cliente: ");
+        String sobrenome = scanner.nextLine();
         String numeroRegistro = String.valueOf(clientes.size() + 1);
-        IO.println("Cliente cadastrado com numero de registro: " + numeroRegistro);
+        System.out.println("Cliente cadastrado com numero de registro: " + numeroRegistro);
         Cliente cliente = new Cliente(nome, sobrenome, numeroRegistro);
         clientes.add(cliente);
     }
     public static void comprarBilhete(){
-        String registro = IO.readln("Informe seu número de registro: ");
+        System.out.print("Informe seu número de registro: ");
+        String registro = scanner.nextLine();
         Cliente cliente = null;
         for (Cliente c : clientes) {
             if (c.getNumeroRegistro().equals(registro)) {
@@ -99,23 +102,24 @@ public class App {
         }
 
         if (cliente == null) {
-            IO.println("Cliente não encontrado.");
+            System.out.println("Cliente não encontrado.");
             return;
         }
         if(bilhetes.isEmpty()){
-            IO.println("Nenhum bilhete disponível.");
+            System.out.println("Nenhum bilhete disponível.");
             return;
         }
         for (int i = 0; i < bilhetes.size(); i++) {
-            IO.println((i + 1) + " - " + bilhetes.get(i));
+            System.out.println((i + 1) + " - " + bilhetes.get(i));
         }
-        String escolha = IO.readln("Informe o número do bilhete escolhido: ");
+        System.out.print("Informe o número do bilhete escolhido: ");
+        String escolha = scanner.nextLine();
         int escolhaBilhete = Integer.parseInt(escolha);
         Bilhete bilhete = bilhetes.get(escolhaBilhete-1);
 
         for (Voo voo : bilhete.getVoos()) {
             if (!voo.temLugarDisponivel()){
-                IO.println("Um dos voos desse bilhete está lotado.");
+                System.out.println("Um dos voos desse bilhete está lotado.");
                 return;
             }
         }
@@ -123,7 +127,7 @@ public class App {
             voo.ocuparLugar();
             }
         cliente.adicionarBilhete(bilhete);
-        IO.println("Bilhete comprado com sucesso");
+        System.out.println("Bilhete comprado com sucesso");
     }
 
     public static void gerarRotas() {
@@ -195,11 +199,17 @@ public class App {
             mostrarMenu();
             opcao = scanner.nextInt();
             switch (opcao) {
-                case 1 -> cadastrarCliente();
+                case 1 -> {
+                    scanner.nextLine();
+                    cadastrarCliente();
+                }
                 case 2 -> cadastrarVoo();
                 case 3 -> procurarVoos();
                 case 4 -> criarBilhete();
-                case 5 -> comprarBilhete();
+                case 5 -> {
+                    scanner.nextLine();
+                    comprarBilhete();
+                }
                 case 0 -> System.out.println("Saindo...");
                 default -> System.out.println("Opção inválida.");
             }
